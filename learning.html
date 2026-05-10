@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ゆるりテック | 学習ライブラリ</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+      background: #f5f5f5;
+      color: #222;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+
+    :root {
+      --sns:    #e8704a;
+      --ai:     #5b8fa8;
+      --sales:  #6aab9e;
+      --accent: #e84393;
+      --white:  #fff;
+      --bg:     #f5f5f5;
+      --border: #e8e8e8;
+      --text:   #222;
+      --muted:  #888;
+      --radius: 8px;
+      --shadow: 0 2px 12px rgba(0,0,0,.08);
+    }
+
+    /* ===== トップバー ===== */
+    .topbar {
+      background: #222;
+      color: #fff;
+      font-size: .75rem;
+      padding: .4rem 5%;
+      display: flex; justify-content: flex-end; gap: 1.2rem;
+    }
+    .topbar a { color: #ccc; transition: color .15s; }
+    .topbar a:hover { color: #fff; }
+
+    /* ===== ヘッダー ===== */
+    header {
+      background: var(--white);
+      border-bottom: 3px solid var(--accent);
+      padding: 0 5%;
+      position: sticky; top: 0; z-index: 200;
+    }
+    .header-top {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: .9rem 0;
+      gap: 1rem;
+    }
+    .logo {
+      font-size: 1.4rem; font-weight: 900;
+      color: var(--accent);
+      letter-spacing: -.02em;
+      white-space: nowrap;
+    }
+    .logo em { color: var(--ai); font-style: normal; font-size: .9rem; font-weight: 600; display: block; }
+
+    .search-bar {
+      flex: 1; max-width: 420px;
+      display: flex; border: 2px solid var(--accent);
+      border-radius: 999px; overflow: hidden;
+    }
+    .search-bar input {
+      flex: 1; border: none; outline: none;
+      padding: .5rem 1rem; font-size: .9rem;
+      font-family: inherit;
+    }
+    .search-bar button {
+      background: var(--accent); color: #fff;
+      border: none; padding: .5rem 1.1rem;
+      font-size: .88rem; font-weight: 700; cursor: pointer;
+    }
+
+    .header-links {
+      display: flex; gap: .8rem; align-items: center; white-space: nowrap;
+    }
+    .header-links a {
+      font-size: .82rem; color: var(--muted);
+      transition: color .15s;
+    }
+    .header-links a:hover { color: var(--accent); }
+    .btn-login {
+      background: var(--accent); color: #fff !important;
+      padding: .4rem .9rem; border-radius: 999px;
+      font-weight: 700;
+    }
+
+    /* グローバルナビ */
+    .gnav {
+      display: flex; gap: 0; border-top: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .gnav a {
+      display: flex; align-items: center;
+      padding: .65rem 1.1rem;
+      font-size: .85rem; font-weight: 600;
+      color: #444;
+      white-space: nowrap;
+      border-bottom: 3px solid transparent;
+      transition: all .15s;
+    }
+    .gnav a:hover, .gnav a.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    .gnav a.active-sns   { color: var(--sns); border-bottom-color: var(--sns); }
+    .gnav a.active-ai    { color: var(--ai);  border-bottom-color: var(--ai); }
+    .gnav a.active-sales { color: var(--sales); border-bottom-color: var(--sales); }
+
+    /* ===== レイアウト ===== */
+    .page-wrap {
+      max-width: 1080px; margin: 0 auto;
+      padding: 1.5rem 5%;
+      display: grid;
+      grid-template-columns: 1fr 240px;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    /* ===== セクション共通 ===== */
+    .section { margin-bottom: 2rem; }
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1rem;
+      padding-bottom: .55rem;
+      border-bottom: 2px solid var(--border);
+    }
+    .section-head h2 {
+      font-size: 1rem; font-weight: 800;
+      display: flex; align-items: center; gap: .45rem;
+    }
+    .section-head h2::before {
+      content: '';
+      display: inline-block;
+      width: 4px; height: 1.1em;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+    .section-head h2.s-sns::before   { background: var(--sns); }
+    .section-head h2.s-ai::before    { background: var(--ai); }
+    .section-head h2.s-sales::before { background: var(--sales); }
+    .more-link {
+      font-size: .78rem; color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* ===== ピックアップ（横スクロール） ===== */
+    .pickup-row {
+      display: flex; gap: 1rem;
+      overflow-x: auto;
+      padding-bottom: .5rem;
+      scrollbar-width: none;
+    }
+    .pickup-row::-webkit-scrollbar { display: none; }
+
+    .pickup-card {
+      flex: 0 0 180px;
+      background: var(--white);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform .15s, box-shadow .15s;
+    }
+    .pickup-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+
+    .pickup-thumb {
+      position: relative;
+      height: 110px;
+      overflow: hidden;
+      background: #eee;
+    }
+    .pickup-thumb img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform .3s;
+    }
+    .pickup-card:hover .pickup-thumb img { transform: scale(1.06); }
+
+    .pickup-cat {
+      position: absolute; top: 6px; left: 6px;
+      font-size: .68rem; font-weight: 800; color: #fff;
+      padding: .15rem .5rem; border-radius: 3px;
+    }
+    .pc-sales { background: var(--sales); }
+    .pc-sns   { background: var(--sns); }
+    .pc-ai    { background: var(--ai); }
+
+    .slide-badge {
+      position: absolute; bottom: 6px; right: 6px;
+      background: rgba(0,0,0,.6); color: #fff;
+      font-size: .68rem; padding: .12rem .4rem; border-radius: 3px;
+    }
+
+    .pickup-info { padding: .6rem .75rem .75rem; }
+    .pickup-info h4 {
+      font-size: .82rem; font-weight: 700;
+      line-height: 1.4; margin-bottom: .3rem;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .pickup-info p { font-size: .72rem; color: var(--muted); }
+
+    /* ===== ランキング ===== */
+    .rank-list { display: flex; flex-direction: column; gap: .75rem; }
+
+    .rank-item {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: flex; gap: .9rem; align-items: center;
+      padding: .75rem;
+      cursor: pointer;
+      transition: box-shadow .15s;
+    }
+    .rank-item:hover { box-shadow: var(--shadow); }
+
+    .rank-num {
+      font-size: 1.3rem; font-weight: 900;
+      color: var(--border); min-width: 28px;
+      text-align: center; line-height: 1;
+    }
+    .rank-num.top1 { color: #d4af37; }
+    .rank-num.top2 { color: #aaa; }
+    .rank-num.top3 { color: #c08060; }
+
+    .rank-thumb {
+      width: 70px; height: 50px; flex-shrink: 0;
+      border-radius: 6px; overflow: hidden; background: #eee;
+    }
+    .rank-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+    .rank-info { flex: 1; min-width: 0; }
+    .rank-cat {
+      font-size: .68rem; font-weight: 700;
+      margin-bottom: .15rem;
+    }
+    .rc-sales { color: var(--sales); }
+    .rc-sns   { color: var(--sns); }
+    .rc-ai    { color: var(--ai); }
+    .rank-info h4 {
+      font-size: .85rem; font-weight: 700; line-height: 1.4;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .rank-slides { font-size: .72rem; color: var(--muted); margin-top: .15rem; }
+
+    /* ===== サイドバー ===== */
+    .sidebar { display: flex; flex-direction: column; gap: 1.2rem; }
+
+    .side-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .side-card-head {
+      background: #f0f0f0;
+      padding: .6rem .9rem;
+      font-size: .82rem; font-weight: 800;
+      border-bottom: 1px solid var(--border);
+    }
+    .side-card-body { padding: .75rem .9rem; }
+
+    .side-link-list { list-style: none; }
+    .side-link-list li {
+      padding: .45rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: .82rem;
+    }
+    .side-link-list li:last-child { border-bottom: none; }
+    .side-link-list a { display: flex; justify-content: space-between; align-items: center; }
+    .side-link-list a:hover { color: var(--accent); }
+    .side-arrow { color: var(--border); font-size: .75rem; }
+
+    .note-banner {
+      background: linear-gradient(135deg, #e8f5f2, #eaf3f8);
+      border-radius: var(--radius);
+      padding: 1rem;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+    .note-banner .nb-icon { font-size: 2rem; margin-bottom: .4rem; }
+    .note-banner h4 { font-size: .88rem; font-weight: 800; margin-bottom: .3rem; }
+    .note-banner p { font-size: .75rem; color: var(--muted); margin-bottom: .75rem; }
+    .note-btn {
+      display: block;
+      background: #41c9b4;
+      color: #fff; font-weight: 700; font-size: .82rem;
+      padding: .5rem; border-radius: 6px;
+      transition: opacity .15s;
+    }
+    .note-btn:hover { opacity: .85; }
+
+    .contact-banner {
+      background: var(--accent);
+      border-radius: var(--radius);
+      padding: 1rem;
+      text-align: center;
+      color: #fff;
+    }
+    .contact-banner h4 { font-size: .88rem; font-weight: 800; margin-bottom: .3rem; }
+    .contact-banner p { font-size: .72rem; opacity: .85; margin-bottom: .75rem; }
+    .contact-btn {
+      display: block;
+      background: #fff; color: var(--accent);
+      font-weight: 800; font-size: .82rem;
+      padding: .5rem; border-radius: 6px;
+      transition: opacity .15s;
+    }
+    .contact-btn:hover { opacity: .9; }
+
+    /* ===== スライドモーダル ===== */
+    .modal {
+      display: none; position: fixed; inset: 0; z-index: 500;
+      background: rgba(0,0,0,.88);
+      flex-direction: column; align-items: center; justify-content: center;
+    }
+    .modal.open { display: flex; }
+
+    .modal-header {
+      width: 100%; max-width: 900px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: .8rem 1.2rem;
+    }
+    .modal-title { color: #fff; font-size: .95rem; font-weight: 800; }
+    .modal-close {
+      background: none; border: none; color: rgba(255,255,255,.6);
+      font-size: 1.8rem; cursor: pointer; line-height: 1;
+      transition: color .2s;
+    }
+    .modal-close:hover { color: #fff; }
+
+    .modal-stage {
+      width: 100%; max-width: 900px;
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+      padding: 0 56px;
+    }
+    .modal-img {
+      max-width: 100%; max-height: 72vh;
+      border-radius: 10px;
+      box-shadow: 0 8px 48px rgba(0,0,0,.5);
+    }
+    .mnav {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      width: 44px; height: 44px; border-radius: 50%;
+      background: rgba(255,255,255,.18); color: #fff;
+      border: none; font-size: 1.5rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background .2s;
+    }
+    .mnav:hover:not(:disabled) { background: rgba(255,255,255,.35); }
+    .mnav:disabled { opacity: .2; cursor: default; }
+    .mprev { left: 0; }
+    .mnext { right: 0; }
+
+    .modal-footer {
+      display: flex; flex-direction: column; align-items: center; gap: .5rem;
+      padding: .75rem;
+    }
+    .mdots { display: flex; gap: .35rem; }
+    .mdot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: rgba(255,255,255,.3); cursor: pointer;
+      border: none; transition: background .2s;
+    }
+    .mdot.on { background: #fff; }
+    .minfo { color: rgba(255,255,255,.5); font-size: .78rem; }
+
+    /* ===== フッター ===== */
+    footer {
+      background: #222; color: #aaa;
+      padding: 2rem 5% 1.5rem;
+      margin-top: 2rem;
+    }
+    .footer-inner {
+      max-width: 1080px; margin: 0 auto;
+      display: flex; gap: 2rem; flex-wrap: wrap;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid #444;
+      margin-bottom: 1rem;
+    }
+    .footer-col h5 { color: #fff; font-size: .82rem; margin-bottom: .7rem; }
+    .footer-col ul { list-style: none; }
+    .footer-col li { margin-bottom: .4rem; }
+    .footer-col a { font-size: .78rem; transition: color .15s; }
+    .footer-col a:hover { color: #fff; }
+    .footer-copy { text-align: center; font-size: .75rem; max-width: 1080px; margin: 0 auto; }
+
+    /* ===== レスポンシブ ===== */
+    @media (max-width: 768px) {
+      .page-wrap { grid-template-columns: 1fr; }
+      .sidebar { order: -1; }
+      .search-bar { max-width: 200px; }
+      .header-links { display: none; }
+      .modal-stage { padding: 0 40px; }
+    }
+    @media (max-width: 480px) {
+      .pickup-card { flex: 0 0 150px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- トップバー -->
+<div class="topbar">
+  <a href="index.html">トップページ</a>
+  <a href="https://note.com/quiet_wolf6379" target="_blank">note</a>
+  <a href="index.html#contact">お問い合わせ</a>
+</div>
+
+<!-- ヘッダー -->
+<header>
+  <div class="header-top">
+    <div class="logo">
+      ゆるりテック
+      <em>学習ライブラリ</em>
+    </div>
+    <div class="search-bar">
+      <input type="text" placeholder="コンテンツを検索..." />
+      <button>検索</button>
+    </div>
+    <div class="header-links">
+      <a href="https://note.com/quiet_wolf6379" target="_blank">note</a>
+      <a href="index.html#contact" class="btn-login">無料相談</a>
+    </div>
+  </div>
+  <nav class="gnav">
+    <a href="#" class="active" onclick="filterAll(event)">すべて</a>
+    <a href="#" onclick="filterNav(event,'sns')" id="nav-sns">📱 SNS</a>
+    <a href="#" onclick="filterNav(event,'ai')"  id="nav-ai">🤖 AI</a>
+    <a href="#" onclick="filterNav(event,'sales')" id="nav-sales">💼 営業</a>
+    <a href="index.html">← トップへ戻る</a>
+  </nav>
+</header>
+
+<!-- メインレイアウト -->
+<div class="page-wrap">
+  <main>
+
+    <!-- ピックアップ：営業 -->
+    <section class="section" data-cat="sales">
+      <div class="section-head">
+        <h2 class="s-sales">💼 営業コンテンツ</h2>
+        <span class="more-link">3コース・22スライド</span>
+      </div>
+      <div class="pickup-row">
+
+        <div class="pickup-card" onclick="openModal('sales1',0)">
+          <div class="pickup-thumb">
+            <span class="pickup-cat pc-sales">営業</span>
+            <img src="slides/sales1/Clean_professional_business_presentation_slide_wit-1778228774547.png" alt="仕事の取り方１" />
+            <span class="slide-badge">▶ 6スライド</span>
+          </div>
+          <div class="pickup-info">
+            <h4>仕事の取り方１</h4>
+            <p>AI時代の仕事開拓「もらう側」から「生まれる側」へ</p>
+          </div>
+        </div>
+
+        <div class="pickup-card" onclick="openModal('sales2',0)">
+          <div class="pickup-thumb">
+            <span class="pickup-cat pc-sales">営業</span>
+            <img src="slides/sales2/Professional_business_presentation_slide_with_Japa-1778231164629.png" alt="仕事開拓法" />
+            <span class="slide-badge">▶ 8スライド</span>
+          </div>
+          <div class="pickup-info">
+            <h4>仕事開拓法</h4>
+            <p>0からアポを生む4つのステップ</p>
+          </div>
+        </div>
+
+        <div class="pickup-card" onclick="openModal('sales3',0)">
+          <div class="pickup-thumb">
+            <span class="pickup-cat pc-sales">営業</span>
+            <img src="slides/sales3/Professional_business_presentation_slide_with_Japa-1778230434586.png" alt="事業計画ワーク" />
+            <span class="slide-badge">▶ 8スライド</span>
+          </div>
+          <div class="pickup-info">
+            <h4>事業計画ワーク</h4>
+            <p>収益を伸ばすための事業計画ワーク</p>
+          </div>
+        </div>
+
+        <!-- 追加予定 -->
+        <div class="pickup-card" style="opacity:.5; cursor:default;">
+          <div class="pickup-thumb" style="background:#eee; display:flex; align-items:center; justify-content:center; font-size:1.5rem; color:#ccc;">＋</div>
+          <div class="pickup-info">
+            <h4>準備中</h4>
+            <p>コンテンツを追加予定</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ランキング：全コース -->
+    <section class="section">
+      <div class="section-head">
+        <h2>🏆 人気コースランキング</h2>
+      </div>
+      <div class="rank-list">
+
+        <div class="rank-item" onclick="openModal('sales2',0)">
+          <div class="rank-num top1">1</div>
+          <div class="rank-thumb">
+            <img src="slides/sales2/Professional_business_presentation_slide_with_Japa-1778231164629.png" alt="" />
+          </div>
+          <div class="rank-info">
+            <div class="rank-cat rc-sales">営業</div>
+            <h4>仕事開拓法 — 0からアポを生む4つのステップ</h4>
+            <div class="rank-slides">8スライド</div>
+          </div>
+        </div>
+
+        <div class="rank-item" onclick="openModal('sales1',0)">
+          <div class="rank-num top2">2</div>
+          <div class="rank-thumb">
+            <img src="slides/sales1/Clean_professional_business_presentation_slide_wit-1778228774547.png" alt="" />
+          </div>
+          <div class="rank-info">
+            <div class="rank-cat rc-sales">営業</div>
+            <h4>仕事の取り方１ — AI時代の仕事開拓</h4>
+            <div class="rank-slides">6スライド</div>
+          </div>
+        </div>
+
+        <div class="rank-item" onclick="openModal('sales3',0)">
+          <div class="rank-num top3">3</div>
+          <div class="rank-thumb">
+            <img src="slides/sales3/Professional_business_presentation_slide_with_Japa-1778230434586.png" alt="" />
+          </div>
+          <div class="rank-info">
+            <div class="rank-cat rc-sales">営業</div>
+            <h4>事業計画ワーク — 仕事を増やす前に設計せよ</h4>
+            <div class="rank-slides">8スライド</div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SNS -->
+    <section class="section" data-cat="sns">
+      <div class="section-head">
+        <h2 class="s-sns">📱 SNSコンテンツ</h2>
+        <span class="more-link">Instagram</span>
+      </div>
+
+      <!-- Instagram サブヘッダー -->
+      <div style="display:flex; align-items:center; gap:.5rem; margin-bottom:1rem;">
+        <span style="background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888); color:#fff; font-size:.78rem; font-weight:800; padding:.25rem .75rem; border-radius:999px;">📸 Instagram</span>
+      </div>
+
+      <div class="pickup-row">
+
+        <!-- YouTube動画 -->
+        <div class="pickup-card" style="flex:0 0 320px; cursor:default;">
+          <div style="position:relative; padding-bottom:56.25%; height:0; overflow:hidden; border-radius:8px 8px 0 0;">
+            <iframe
+              src="https://www.youtube.com/embed/yCGrFpmsQvA"
+              style="position:absolute; top:0; left:0; width:100%; height:100%; border:none;"
+              allowfullscreen
+              loading="lazy">
+            </iframe>
+          </div>
+          <div class="pickup-info">
+            <div class="pickup-cat pc-sns" style="position:static; display:inline-block; margin-bottom:.4rem;">Instagram</div>
+            <h4>Instagram 動画講座</h4>
+            <p>インスタグラム活用・運用のポイントを解説</p>
+          </div>
+        </div>
+
+        <!-- YouTube動画2本目 -->
+        <div class="pickup-card" style="flex:0 0 320px; cursor:default;">
+          <div style="position:relative; padding-bottom:56.25%; height:0; overflow:hidden; border-radius:8px 8px 0 0;">
+            <iframe
+              src="https://www.youtube.com/embed/yCGrFpmsQvA"
+              style="position:absolute; top:0; left:0; width:100%; height:100%; border:none;"
+              allowfullscreen
+              loading="lazy">
+            </iframe>
+          </div>
+          <div class="pickup-info">
+            <div class="pickup-cat pc-sns" style="position:static; display:inline-block; margin-bottom:.4rem;">Instagram</div>
+            <h4>SNS動画コンテンツ</h4>
+            <p>インスタグラム向け動画</p>
+          </div>
+        </div>
+
+        <!-- 追加予定 -->
+        <div class="pickup-card" style="opacity:.5; cursor:default; flex:0 0 180px;">
+          <div class="pickup-thumb" style="background:#eee; display:flex; align-items:center; justify-content:center; font-size:1.5rem; color:#ccc;">＋</div>
+          <div class="pickup-info">
+            <h4>準備中</h4>
+            <p>コンテンツを追加予定</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- AI（準備中） -->
+    <section class="section" data-cat="ai">
+      <div class="section-head">
+        <h2 class="s-ai">🤖 AIコンテンツ</h2>
+        <span class="more-link" style="color:var(--muted);">準備中</span>
+      </div>
+      <div style="background:#fff; border:1px dashed var(--border); border-radius:var(--radius); padding:2rem; text-align:center; color:var(--muted); font-size:.85rem;">
+        AIに関するコンテンツを追加予定です
+      </div>
+    </section>
+
+  </main>
+
+  <!-- サイドバー -->
+  <aside class="sidebar">
+
+    <!-- noteバナー -->
+    <div class="note-banner">
+      <div class="nb-icon">📝</div>
+      <h4>noteでも発信中</h4>
+      <p>在宅・副業・AIの<br>お役立ち情報を毎日更新</p>
+      <a class="note-btn" href="https://note.com/quiet_wolf6379" target="_blank">noteを読む →</a>
+    </div>
+
+    <!-- カテゴリー -->
+    <div class="side-card">
+      <div class="side-card-head">カテゴリー</div>
+      <div class="side-card-body">
+        <ul class="side-link-list">
+          <li>
+            <a href="#" onclick="filterNav(event,'sales');return false;" style="font-weight:700;">
+              <span>💼 営業</span><span class="side-arrow">3コース</span>
+            </a>
+            <ul style="list-style:none; margin:.3rem 0 .3rem 1rem;">
+              <li style="padding:.35rem 0; border-bottom:1px solid var(--border);">
+                <a href="#" onclick="openModal('sales1',0);return false;" style="color:var(--muted); font-size:.78rem;">
+                  <span>└ 仕事の取り方１</span><span class="side-arrow">›</span>
+                </a>
+              </li>
+              <li style="padding:.35rem 0; border-bottom:1px solid var(--border);">
+                <a href="#" onclick="openModal('sales2',0);return false;" style="color:var(--muted); font-size:.78rem;">
+                  <span>└ 仕事開拓法</span><span class="side-arrow">›</span>
+                </a>
+              </li>
+              <li style="padding:.35rem 0;">
+                <a href="#" onclick="openModal('sales3',0);return false;" style="color:var(--muted); font-size:.78rem;">
+                  <span>└ 事業計画ワーク</span><span class="side-arrow">›</span>
+                </a>
+              </li>
+            </ul>
+          </li>
+          <li><a href="#"><span>📱 SNS</span><span class="side-arrow">準備中</span></a></li>
+          <li><a href="#"><span>🤖 AI</span><span class="side-arrow">準備中</span></a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 相談バナー -->
+    <div class="contact-banner">
+      <h4>無料相談受付中</h4>
+      <p>「何から始めればいいかわからない」でも大丈夫</p>
+      <a class="contact-btn" href="index.html#contact">今すぐ相談する</a>
+    </div>
+
+  </aside>
+</div>
+
+<!-- フッター -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-col">
+      <h5>ゆるりテック</h5>
+      <ul>
+        <li><a href="index.html">トップページ</a></li>
+        <li><a href="index.html#services">サービス</a></li>
+        <li><a href="index.html#contact">無料相談</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>学習コンテンツ</h5>
+      <ul>
+        <li><a href="#" onclick="openModal('sales1',0);return false;">仕事の取り方１</a></li>
+        <li><a href="#" onclick="openModal('sales2',0);return false;">仕事開拓法</a></li>
+        <li><a href="#" onclick="openModal('sales3',0);return false;">事業計画ワーク</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>外部リンク</h5>
+      <ul>
+        <li><a href="https://note.com/quiet_wolf6379" target="_blank">note</a></li>
+        <li><a href="mailto:maroon5622@icloud.com">maroon5622@icloud.com</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-copy">© 2025 ゆるりテック. All rights reserved.</div>
+</footer>
+
+<!-- モーダル -->
+<div class="modal" id="modal" onclick="overlayClose(event)">
+  <div class="modal-header">
+    <span class="modal-title" id="modal-title"></span>
+    <button class="modal-close" onclick="closeModal()">✕</button>
+  </div>
+  <div class="modal-stage">
+    <button class="mnav mprev" id="mprev" onclick="mslide(-1)">‹</button>
+    <img class="modal-img" id="modal-img" src="" alt="" />
+    <button class="mnav mnext" id="mnext" onclick="mslide(1)">›</button>
+  </div>
+  <div class="modal-footer">
+    <div class="mdots" id="mdots"></div>
+    <div class="minfo" id="minfo"></div>
+  </div>
+</div>
+
+<script>
+  const S1='slides/sales1/', S2='slides/sales2/', S3='slides/sales3/';
+  const courses = {
+    sales1: { title:'仕事の取り方１', slides:[
+      { src:S1+'Clean_professional_business_presentation_slide_wit-1778228774547.png', label:'AI時代の仕事開拓「もらう側」から「生まれる側」へ' },
+      { src:S1+'Clean_professional_business_presentation_slide_wit-1778228779852.png', label:'営業しなくても仕事が来る人の「3つの共通点」' },
+      { src:S1+'Clean_professional_business_presentation_slide_wit-1778228782875.png', label:'相手が思わず即決する「数字ベース」の提案術' },
+      { src:S1+'Clean_professional_business_presentation_slide_wit-1778228785853.png', label:'法人案件を獲得する「5つのステップ」' },
+      { src:S1+'Clean_professional_business_presentation_slide_wit-1778228792295.png', label:'今日から始めるアクション' },
+      { src:S1+'Edit_this_Japanese_presentation_slide_by_removing_-1778229185393.png', label:'まとめ' },
+    ]},
+    sales2: { title:'仕事開拓法', slides:[
+      { src:S2+'Professional_business_presentation_slide_with_Japa-1778231164629.png', label:'AI時代の仕事開拓法：0からアポを生む4つのステップ' },
+      { src:S2+'Clean_professional_Japanese_presentation_slide_wit-1778231178078.png', label:'仕事開拓の4つの工程（Who/Why/How/Maintenance）' },
+      { src:S2+'Professional_business_presentation_slide_with_Japa-1778231186393.png', label:'【Step 1】ターゲット（Who）を見つける方法' },
+      { src:S2+'Professional_business_presentation_slide_with_Japa-1778231189212.png', label:'信頼を構築するための「名刺」と「屋号」' },
+      { src:S2+'Professional_business_presentation_slide_with_Japa-1778231197169.png', label:'【Step 2】会う理由（Why）を数字で示す' },
+      { src:S2+'Professional_business_presentation_slide_with_Japa-1778231242405.png', label:'【Step 3】How：圧倒的な「行動量」で確率を上げる' },
+      { src:S2+'Professional_business_presentation_slide_with_Japa-1778231422021.png', label:'Step 4 / フォローアップと関係の継続' },
+      { src:S2+'Professional_business_presentation_slide_with_Japa-1778231430199.png', label:'今日からのアクション' },
+    ]},
+    sales3: { title:'事業計画ワーク', slides:[
+      { src:S3+'Professional_business_presentation_slide_with_Japa-1778230434586.png', label:'仕事を増やす前に、設計せよ！' },
+      { src:S3+'Professional_business_presentation_slide_with_Japa-1778230436580.png', label:'「頑張っているのに進まない」の正体' },
+      { src:S3+'Professional_business_presentation_slide_with_Japa-1778230439796.png', label:'【ステップ1】定量的な目標を立てる' },
+      { src:S3+'Professional_business_presentation_slide_with_Japa-1778230445997.png', label:'【ステップ2】目標を「行動」に分解する' },
+      { src:S3+'Professional_business_presentation_slide_with_Japa-1778230450011.png', label:'【ステップ3】現実的な計画への修正' },
+      { src:S3+'Professional_business_presentation_slide_with_Japa-1778230452118.png', label:'ステップ4' },
+      { src:S3+'Professional_business_presentation_slide_with_Japa-1778230458004.png', label:'ステップ5' },
+      { src:S3+'Professional_business_presentation_slide_with_Japa-1778230460645.png', label:'まとめ・アクション' },
+    ]},
+  };
+
+  let mc=null, mi=0;
+
+  function openModal(id, i) {
+    mc=courses[id]; mi=i;
+    buildDots();
+    renderModal();
+    document.getElementById('modal').classList.add('open');
+    document.body.style.overflow='hidden';
+  }
+  function closeModal() {
+    document.getElementById('modal').classList.remove('open');
+    document.body.style.overflow='';
+  }
+  function overlayClose(e) { if(e.target===document.getElementById('modal')) closeModal(); }
+  function mslide(d) {
+    const n=mi+d;
+    if(n<0||n>=mc.slides.length) return;
+    mi=n; renderModal();
+  }
+  function renderModal() {
+    const s=mc.slides[mi];
+    document.getElementById('modal-img').src=s.src;
+    document.getElementById('modal-title').textContent=mc.title+'　'+(mi+1)+' / '+mc.slides.length;
+    document.getElementById('minfo').textContent=s.label;
+    document.getElementById('mprev').disabled=mi===0;
+    document.getElementById('mnext').disabled=mi===mc.slides.length-1;
+    document.querySelectorAll('.mdot').forEach((d,i)=>d.classList.toggle('on',i===mi));
+  }
+  function buildDots() {
+    const el=document.getElementById('mdots');
+    el.innerHTML='';
+    mc.slides.forEach((_,i)=>{
+      const d=document.createElement('button');
+      d.className='mdot';
+      d.onclick=()=>{mi=i;renderModal();};
+      el.appendChild(d);
+    });
+  }
+  document.addEventListener('keydown',e=>{
+    if(!document.getElementById('modal').classList.contains('open')) return;
+    if(e.key==='ArrowLeft') mslide(-1);
+    if(e.key==='ArrowRight') mslide(1);
+    if(e.key==='Escape') closeModal();
+  });
+
+  function filterAll(e) {
+    e.preventDefault();
+    document.querySelectorAll('.gnav a').forEach(a=>a.className='');
+    e.target.className='active';
+    document.querySelectorAll('section[data-cat]').forEach(s=>s.style.display='');
+  }
+  function filterNav(e, cat) {
+    e.preventDefault();
+    document.querySelectorAll('.gnav a').forEach(a=>a.className='');
+    e.target.className='active-'+cat;
+    document.querySelectorAll('section[data-cat]').forEach(s=>{
+      s.style.display = s.dataset.cat===cat ? '' : 'none';
+    });
+  }
+</script>
+</body>
+</html>
